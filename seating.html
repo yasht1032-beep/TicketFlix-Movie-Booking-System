@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Ticket Booking</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Chhaava - PVR: Market City, Kurla (Premiere)</h2>
+        <p>Select Showtime: 
+            <button class="time selected">12:35 PM</button>
+            <button class="time">03:55 PM</button>
+            <button class="time">07:15 PM</button>
+            <button class="time">10:35 PM</button>
+        </p>
+        
+        <div class="screen">All eyes this way please</div>
+
+        <div class="seating-section">
+            <h3>₹530 4DX PRIME</h3>
+            <div class="seats" id="prime-seats"></div>
+
+            <h3>₹480 4DX CLASSIC</h3>
+            <div class="seats" id="classic-seats"></div>
+        </div>
+
+        <div class="legend">
+            <span class="seat"></span> Available
+            <span class="seat selected"></span> Selected
+            <span class="seat sold"></span> Sold
+        </div>
+
+        <p>Total Price: ₹<span id="total-price">0</span></p>
+        <button id="pay-now">Pay Now</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

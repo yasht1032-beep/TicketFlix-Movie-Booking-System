@@ -1,0 +1,94 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    text-align: center;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    width: 350px;
+    margin: auto;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+h2, h3 {
+    margin-bottom: 10px;
+}
+
+.screen {
+    background: lightblue;
+    padding: 10px;
+    margin: 10px 0;
+    font-weight: bold;
+    border-radius: 5px;
+}
+
+.seating-section {
+    margin-top: 10px;
+}
+
+.seats {
+    display: grid;
+    grid-template-columns: repeat(8, 30px);
+    gap: 5px;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.seat {
+    width: 30px;
+    height: 30px;
+    background: #ddd;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.seat.selected {
+    background: green;
+}
+
+.seat.sold {
+    background: grey;
+    cursor: not-allowed;
+}
+
+.legend {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.legend .seat {
+    cursor: default;
+}
+
+.time {
+    padding: 5px 10px;
+    margin: 5px;
+    border: none;
+    background: #ddd;
+    cursor: pointer;
+}
+
+.time.selected {
+    background: green;
+    color: white;
+}
+
+button {
+    padding: 10px;
+    margin-top: 10px;
+    border: none;
+    background: #28a745;
+    color: white;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+button:hover {
+    background: #218838;
+}

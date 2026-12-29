@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Booking UI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #EA5141;
+        }
+        .container {
+            width: 80%;
+            margin: auto;
+            padding: 20px;
+            background: #F9F6ED;;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        }
+        .movie-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .movie-info {
+            display: flex;
+            align-items: center;
+        }
+        .movie-poster img {
+            width: 140px;
+            border-radius: 10px;
+        }
+        .movie-details {
+            margin-left: 20px;
+        }
+        .movie-details h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+        }
+        .city-popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            z-index: 1000;
+            width: 350px;
+        }
+        .city-popup h3 {
+            margin-top: 0;
+            text-align: center;
+        }
+        .city-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            justify-content: center;
+        }
+        .city-item {
+            background: #f1f1f1;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 14px;
+        }
+        .city-item:hover {
+            background: #d1e7ff;
+        }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        .theater-box {
+            width: 80%;
+            margin: 20px auto;
+            background: #F9F6ED;;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        }
+        .theater {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        .showtime-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .showtime {
+            background: #EA5141;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid #d43f3a;
+        }
+        .showtime:hover {
+            background: #d43f3a;
+        }
+        .containers {
+            width: 80%;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: #F9F6ED;;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .date-selector {
+            display: flex;
+            gap: 10px;
+        }
+        .date {
+            border: none;
+            padding: 12px 15px;
+            background: #e0e0e0;
+            cursor: pointer;
+            text-align: center;
+            border-radius: 5px;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .date:hover {
+            background: #d6d6d6;
+            transform: scale(1.05);
+        }
+        .active {
+            background: #ff4757;
+            color: white;
+            font-weight: bold;
+        }
+        .disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .filters {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        select, .search-btn {
+            padding: 8px;
+            border: 1px solid gray;
+            border-radius: 5px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        select:hover {
+            border-color: #ff4757;
+        }
+        .search-btn {
+            background: #ff4757;
+            color: white;
+            font-size: 18px;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+        }
+        .search-btn:hover {
+            background: #e63946;
+        }
+        .theater h4 {
+            font-size: 18px; /* Adjust the font size as needed */
+            font-family: 'Arial', sans-serif; /* Adjust the font family as needed */
+            font-weight: bold; /* Adjust the font weight as needed */
+            color: #333; /* Adjust the color as needed */
+            margin-bottom: 10px; /* Adjust the margin as needed */
+        }
+    </style>
+</head>
+<body onload="fetchTheaters('Mumbai')">
+
+    <section id="header">
+        <a href="#"><img src="Logo.png" class="logo" alt=""></a>
+        <div> 
+            <ul id="navbar">
+               
+              <div class="search-container">
+                <div class="search-icon" onclick="searchMovies()"></div>
+                <input type="text" id="searchInput" placeholder="Search for movies" oninput="filterSuggestions()">
+                <div class="suggestions" id="suggestionsBox">
+                    <!-- Movie suggestions will be dynamically populated here -->
+                </div>
+            </div>
+    <script>
+              const movies = [
+        { title: 'Pushpa 2: The Rule', url: 'pushpa2.html', image: 'pushpa.jpg' },
+        { title: 'Mufasa: The Lion King', url: '#', image: 'mufasa2.jpg' },
+        { title: 'Marco', url: 'https://www.imdb.com/title/tt0816692/', image: '' },
+        { title: 'Baby John', url: 'https://www.imdb.com/title/tt0137523/', image: 'https://m.media-amazon.com/images/M/MV5BMmEzYjY2MDQtN2I4MC00ZDZlLWExNzEtZTVjNzRhZGUzMGRjXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+        { title: 'Mukkam Post Bombilwaadi', url: 'https://www.imdb.com/title/tt0110912/', image: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3ZTAtZjYxNS00ZTgzLTkzNzMtZTQ2ZWM0YjM1ODU5XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+        { title: 'Fateh', url: 'https://www.imdb.com/title/tt0110912/', image: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3ZTAtZjYxNS00ZTgzLTkzNzMtZTQ2ZWM0YjM1ODU5XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+        { title: 'Game Changer', url: 'https://www.imdb.com/title/tt0110912/', image: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3ZTAtZjYxNS00ZTgzLTkzNzMtZTQ2ZWM0YjM1ODU5XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+        { title: 'Den of Thieves 2: Pantera', url: 'https://www.imdb.com/title/tt0110912/', image: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3ZTAtZjYxNS00ZTgzLTkzNzMtZTQ2ZWM0YjM1ODU5XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+        { title: 'Sonic The Hedgehog 3', url: 'https://www.imdb.com/title/tt0110912/', image: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3ZTAtZjYxNS00ZTgzLTkzNzMtZTQ2ZWM0YjM1ODU5XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+        { title: 'KGF 2', url: 'https://www.imdb.com/title/tt0110912/', image: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3ZTAtZjYxNS00ZTgzLTkzNzMtZTQ2ZWM0YjM1ODU5XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+    ];
+    
+    function populateSuggestions(suggestions) {
+        const suggestionsBox = document.getElementById('suggestionsBox');
+        suggestionsBox.innerHTML = '';
+        if (suggestions.length > 0) {
+            suggestions.forEach(movie => {
+                const suggestionItem = document.createElement('div');
+                suggestionItem.className = 'suggestion-item';
+                suggestionItem.innerHTML = `
+                    <img src="${movie.image}" alt="${movie.title}">
+                    <a href="${movie.url}" target="_blank">${movie.title}</a>
+                `;
+                suggestionsBox.appendChild(suggestionItem);
+            });
+            suggestionsBox.style.display = 'block';
+        } else {
+            suggestionsBox.innerHTML = '<div class="no-results">No results found</div>';
+            suggestionsBox.style.display = 'block';
+        }
+    }
+    
+    function filterSuggestions() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        if (query.length > 0) {
+            const filteredMovies = movies.filter(movie => movie.title.toLowerCase().startsWith(query));
+            populateSuggestions(filteredMovies);
+        } else {
+            document.getElementById('suggestionsBox').style.display = 'none';
+        }
+    }
+    
+    document.addEventListener('click', (event) => {
+        const suggestionsBox = document.getElementById('suggestionsBox');
+        const searchContainer = document.querySelector('.search-container');
+        if (!searchContainer.contains(event.target)) {
+            suggestionsBox.style.display = 'none';
+        }
+    });
+    </script>
+          
+        <div id="noResultsMessage"></div>
+               
+                
+                <li><a href="bell.html"><i class="fa-solid fa-bell"></i></a></li>
+            </ul>
+        </div>
+        </section>
+
+
+
+<br>
+    <div class="container">
+        <div class="movie-header">
+            <div class="movie-info">
+                <div class="movie-poster">
+                    <img src="game changer .jpg" alt="Movie Poster">
+                </div>
+                <div class="movie-details">
+                    <h1>Game Changer</h1>
+                    <p>UA16+ • 3 hrs 40 mins</p>
+                    <p> Action, Thriller | Hindi</p>
+                </div>
+            </div>
+            <div>
+                <p><i class="fas fa-heart" style="color: red;"></i> 80% Liked this movie</p>
+                <select id="citySelector" onclick="openCityPopup()">
+                    <option selected>Mumbai</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <br>
+    <div class="containers">
+        <div class="date-selector"></div>
+    </div>
+    
+    <!-- Theater list (outside container) -->
+    <div class="theater-box" id="theaterBox">
+        <h3>Theaters in <span id="selectedCity">Mumbai</span></h3>
+        <div id="theaterContainer"></div>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="closeCityPopup()"></div>
+    <div class="city-popup" id="cityPopup">
+        <h3>Top Cities</h3>
+        <div class="city-list">
+            <span class="city-item" onclick="selectCity('Mumbai')">Mumbai</span>
+            <span class="city-item" onclick="selectCity('Delhi/NCR')">Delhi/NCR</span>
+            <span class="city-item" onclick="selectCity('Bengaluru')">Bengaluru</span>
+            <span class="city-item" onclick="selectCity('Pune')">Pune</span>
+            <span class="city-item" onclick="selectCity('Ahmedabad')">Ahmedabad</span>
+            <span class="city-item" onclick="selectCity('Kolkata')">Kolkata</span>
+            <span class="city-item" onclick="selectCity('Chennai')">Chennai</span>
+            <span class="city-item" onclick="selectCity('Hyderabad')">Hyderabad</span>
+            <span class="city-item" onclick="selectCity('Jaipur')">Jaipur</span>
+            <span class="city-item" onclick="selectCity('Lucknow')">Lucknow</span>
+            <span class="city-item" onclick="selectCity('Vijayawada')">Vijayawada</span>
+            <span class="city-item" onclick="selectCity('Vizag')">Vizag</span>
+        </div>
+    </div>
+
+    <script>
+        let selectedDate = new Date(); // Default to today's date
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const dateSelector = document.querySelector(".date-selector");
+            
+            function updateDates() {
+                dateSelector.innerHTML = "";
+                const now = new Date();
+                
+                for (let i = 0; i < 7; i++) {
+                    let futureDate = new Date();
+                    futureDate.setDate(now.getDate() + i);
+                    
+                    let dayName = futureDate.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
+                    let monthName = futureDate.toLocaleDateString("en-US", { month: "short" }).toUpperCase();
+                    let dayNumber = futureDate.getDate();
+                    
+                    let button = document.createElement("button");
+                    button.classList.add("date");
+                    button.innerHTML = `${dayName} <br> <span>${dayNumber} ${monthName}</span>`;
+                    button.addEventListener("click", function() {
+                        document.querySelectorAll(".date").forEach(btn => btn.classList.remove("active"));
+                        button.classList.add("active");
+                        selectedDate = futureDate; // Update selected date
+                        fetchTheaters(document.getElementById('selectedCity').innerText);
+                    });
+                    if (i === 0) button.classList.add("active"); // Default to today's date
+                    dateSelector.appendChild(button);
+                }
+            }
+            
+            updateDates();
+            setInterval(() => {
+                const currentTime = new Date();
+                if (currentTime.getHours() === 0 && currentTime.getMinutes() === 0) {
+                    updateDates();
+                }
+            }, 60000); // Check every minute
+        });
+
+        function openCityPopup() {
+            document.getElementById('cityPopup').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+
+        function closeCityPopup() {
+            document.getElementById('cityPopup').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        function selectCity(city) {
+            document.getElementById('citySelector').innerHTML = `<option selected>${city}</option>`;
+            document.getElementById('selectedCity').innerText = city;
+            closeCityPopup();
+            fetchTheaters(city);
+        }
+
+        function fetchTheaters(city) {
+    const theaterData = {
+        "Mumbai": [
+            { name: "INOX Megaplex, Malad", times: ["08:30 AM", "11:50 AM", "03:10 PM", "06:30 PM", "09:50 PM"] },
+            { name: "PVR ICON Phoenix Palladium", times: ["10:30 AM", "01:50 PM", "05:10 PM", "08:30 PM", "11:20 PM"] },
+            { name: "PVR LODHA Xperia, Palava", times: ["08:00 AM", "11:20 AM", "02:40 PM", "06:00 PM", "09:20 PM"] },
+            { name: "Cinepolis Nexus Seawoods", times: ["09:00 AM", "12:45 PM", "03:30 PM", "06:50 PM", "10:10 PM"] },
+            { name: "Miraj Cinemas IMAX, Wadala", times: ["08:30 AM", "12:10 PM", "03:50 PM", "07:20 PM", "10:40 PM"] }
+        ],
+        "Delhi/NCR": [
+            { name: "PVR Plaza, Connaught Place", times: ["09:00 AM", "12:30 PM", "04:00 PM", "07:30 PM", "10:50 PM"] },
+            { name: "Cinepolis, DLF Avenue Saket", times: ["10:00 AM", "01:15 PM", "04:30 PM", "08:00 PM", "11:15 PM"] },
+            { name: "INOX, Janak Place", times: ["08:45 AM", "12:10 PM", "03:20 PM", "06:40 PM", "09:55 PM"] },
+            { name: "PVR Director’s Cut, Vasant Kunj", times: ["11:00 AM", "02:30 PM", "05:45 PM", "09:00 PM"] },
+            { name: "Carnival Cinemas, Noida", times: ["09:30 AM", "12:45 PM", "04:15 PM", "07:45 PM", "11:00 PM"] }
+        ],
+        "Bengaluru": [
+            { name: "PVR Orion Mall", times: ["10:15 AM", "01:30 PM", "04:45 PM", "08:00 PM", "11:10 PM"] },
+            { name: "INOX Lido Mall", times: ["09:00 AM", "12:00 PM", "03:30 PM", "06:50 PM", "10:10 PM"] },
+            { name: "Cinepolis ETA Mall", times: ["08:50 AM", "12:10 PM", "03:40 PM", "07:20 PM", "10:30 PM"] },
+            { name: "PVR Vega City", times: ["09:30 AM", "12:45 PM", "04:00 PM", "07:30 PM", "11:00 PM"] },
+            { name: "INOX Garuda Mall", times: ["10:00 AM", "01:15 PM", "04:45 PM", "08:15 PM", "11:30 PM"] }
+        ],
+        "Pune": [
+            { name: "PVR Phoenix Marketcity", times: ["09:30 AM", "12:45 PM", "04:00 PM", "07:15 PM", "10:30 PM"] },
+            { name: "Cinepolis Seasons Mall", times: ["10:15 AM", "01:30 PM", "05:00 PM", "08:20 PM", "11:40 PM"] },
+            { name: "INOX Amanora Mall", times: ["09:00 AM", "12:20 PM", "03:40 PM", "07:00 PM", "10:15 PM"] },
+            { name: "PVR Kumar Pacific Mall", times: ["10:30 AM", "01:45 PM", "05:15 PM", "08:30 PM", "11:45 PM"] },
+            { name: "Carnival Cinemas Chinchwad", times: ["08:45 AM", "11:50 AM", "03:15 PM", "06:40 PM", "10:00 PM"] }
+        ],
+        "Ahmedabad": [
+            { name: "PVR Acropolis Mall", times: ["08:00 AM", "11:15 AM", "02:45 PM", "06:10 PM", "09:30 PM"] },
+            { name: "INOX Rajpath Club", times: ["09:45 AM", "12:55 PM", "04:20 PM", "07:35 PM", "10:50 PM"] },
+            { name: "Cinepolis Ahmedabad One Mall", times: ["09:15 AM", "12:30 PM", "04:00 PM", "07:15 PM", "10:45 PM"] },
+            { name: "PVR Motera", times: ["10:00 AM", "01:30 PM", "05:00 PM", "08:15 PM", "11:30 PM"] },
+            { name: "Miraj Cinemas Alpha One", times: ["09:20 AM", "12:40 PM", "04:10 PM", "07:40 PM", "11:00 PM"] }
+        ],
+         "Kolkata": [
+            { name: "INOX South City Mall", times: ["09:15 AM", "12:45 PM", "04:00 PM", "07:20 PM", "10:30 PM"] },
+            { name: "PVR Mani Square", times: ["10:00 AM", "01:30 PM", "05:00 PM", "08:15 PM", "11:45 PM"] },
+            { name: "Cinepolis Acropolis Mall", times: ["08:45 AM", "12:15 PM", "03:45 PM", "07:10 PM", "10:40 PM"] },
+            { name: "Miraj Cinemas, Howrah", times: ["09:30 AM", "12:50 PM", "04:15 PM", "07:40 PM", "11:00 PM"] },
+            { name: "Carnival Cinemas, Salt Lake", times: ["10:15 AM", "01:45 PM", "05:10 PM", "08:30 PM", "11:50 PM"] }
+        ],
+        "Chennai": [
+            { name: "Sathyam Cinemas", times: ["09:00 AM", "12:30 PM", "04:00 PM", "07:15 PM", "10:45 PM"] },
+            { name: "PVR VR Chennai", times: ["10:30 AM", "01:50 PM", "05:30 PM", "08:45 PM", "11:55 PM"] },
+            { name: "INOX Chennai Citi Centre", times: ["08:45 AM", "12:15 PM", "03:45 PM", "07:10 PM", "10:40 PM"] },
+            { name: "Cinepolis BSR Mall", times: ["09:20 AM", "12:40 PM", "04:15 PM", "07:50 PM", "11:15 PM"] },
+            { name: "AGS Cinemas, T. Nagar", times: ["10:00 AM", "01:30 PM", "05:00 PM", "08:15 PM", "11:45 PM"] }
+        ],
+        "Hyderabad": [
+            { name: "PVR Forum Sujana", times: ["09:30 AM", "12:45 PM", "04:15 PM", "07:30 PM", "10:50 PM"] },
+            { name: "INOX GVK One", times: ["08:45 AM", "12:20 PM", "03:50 PM", "07:10 PM", "10:40 PM"] },
+            { name: "Cinepolis Manjeera Mall", times: ["10:00 AM", "01:45 PM", "05:15 PM", "08:30 PM", "11:50 PM"] },
+            { name: "Miraj Cinemas, Kukatpally", times: ["09:15 AM", "12:30 PM", "04:00 PM", "07:20 PM", "10:40 PM"] },
+            { name: "Carnival Cinemas, Ameerpet", times: ["08:30 AM", "11:50 AM", "03:10 PM", "06:30 PM", "09:50 PM"] }
+        ],
+        "Jaipur": [
+            { name: "Raj Mandir Cinema", times: ["10:00 AM", "01:15 PM", "04:30 PM", "07:45 PM", "11:00 PM"] },
+            { name: "PVR Triton Mall", times: ["09:30 AM", "12:45 PM", "04:00 PM", "07:30 PM", "11:00 PM"] },
+            { name: "INOX GT Central", times: ["08:45 AM", "12:10 PM", "03:30 PM", "06:50 PM", "10:10 PM"] },
+            { name: "Cinepolis Pink Square", times: ["09:20 AM", "12:40 PM", "04:10 PM", "07:40 PM", "11:00 PM"] },
+            { name: "Carnival Cinemas, Vaishali", times: ["10:00 AM", "01:30 PM", "05:00 PM", "08:15 PM", "11:45 PM"] }
+        ],
+        "Lucknow": [
+            { name: "PVR Phoenix Palassio", times: ["09:30 AM", "12:45 PM", "04:15 PM", "07:30 PM", "10:50 PM"] },
+            { name: "INOX Umrao Mall", times: ["10:00 AM", "01:30 PM", "05:00 PM", "08:15 PM", "11:45 PM"] },
+            { name: "Cinepolis One Awadh Mall", times: ["08:45 AM", "12:10 PM", "03:30 PM", "06:50 PM", "10:10 PM"] },
+            { name: "Wave Cinemas, Gomti Nagar", times: ["09:20 AM", "12:40 PM", "04:10 PM", "07:40 PM", "11:00 PM"] },
+            { name: "Miraj Cinemas, Alambagh", times: ["10:00 AM", "01:30 PM", "05:00 PM", "08:15 PM", "11:45 PM"] }
+        ],
+        "Vijayawada": [
+            { name: "PVR Ripples Mall", times: ["09:30 AM", "12:45 PM", "04:15 PM", "07:30 PM", "10:50 PM"] },
+            { name: "INOX Trendset Mall", times: ["08:45 AM", "12:10 PM", "03:30 PM", "06:50 PM", "10:10 PM"] },
+            { name: "Cinepolis PVP Square", times: ["09:20 AM", "12:40 PM", "04:10 PM", "07:40 PM", "11:00 PM"] },
+            { name: "Miraj Cinemas, Labbipet", times: ["10:00 AM", "01:30 PM", "05:00 PM", "08:15 PM", "11:45 PM"] },
+            { name: "Carnival Cinemas, Eluru Road", times: ["09:00 AM", "12:15 PM", "03:45 PM", "07:10 PM", "10:40 PM"] }
+        ],
+         "Vizag": [
+            { name: "PVR CMR Central", times: ["09:30 AM", "12:45 PM", "04:15 PM", "07:30 PM", "10:50 PM"] },
+            { name: "INOX Varun Beach", times: ["10:00 AM", "01:30 PM", "05:00 PM", "08:15 PM", "11:45 PM"] },
+            { name: "Cinepolis CMR Mall", times: ["08:45 AM", "12:10 PM", "03:30 PM", "06:50 PM", "10:10 PM"] },
+            { name: "Miraj Cinemas, Gajuwaka", times: ["09:20 AM", "12:40 PM", "04:10 PM", "07:40 PM", "11:00 PM"] },
+            { name: "Jagadamba Theatre", times: ["10:00 AM", "01:30 PM", "05:00 PM", "08:15 PM", "11:45 PM"] }
+        ]
+    };
+
+    updateShowtimes(city, theaterData);
+}
+
+        function updateShowtimes(city, theaterData) {
+            const currentTime = new Date();
+            const theaterContainer = document.getElementById('theaterContainer');
+            const theaters = theaterData[city] || [];
+
+            theaterContainer.innerHTML = theaters.map(theater => {
+                const filteredTimes = theater.times.filter(time => {
+                    const [hour, minute] = time.split(/:| /);
+                    let showHour = parseInt(hour);
+                    if (time.includes("PM") && showHour !== 12) showHour += 12;
+
+                    // Check if the selected date is today or a future date
+                    if (selectedDate.toDateString() === currentTime.toDateString()) {
+                        // For today, filter out past showtimes
+                        return showHour > currentTime.getHours() || (showHour === currentTime.getHours() && parseInt(minute) > currentTime.getMinutes());
+                    } else {
+                        // For future dates, show all times
+                        return true;
+                    }
+                });
+
+                return filteredTimes.length ? `<div class="theater"><h4>${theater.name}</h4><div class="showtime-container">${filteredTimes.map(time => `<span class="showtime">${time}</span>`).join("")}</div></div>` : "";
+            }).join("");
+        }
+    </script>
+
+<footer style="background-color: #1c1c1e; color: #f1f1f1; padding: 50px 0; font-family: Arial, sans-serif;">
+    <div style="max-width: 1200px; margin: auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start;">
+      <!-- Logo and About -->
+      <div style="flex: 1 1 250px; margin-bottom: 20px;">
+        <h2 style="color: #EA5141; margin-bottom: 10px;">TICKET<span style="color: #F9F6ED;">FLIX</span></h2>
+        <p style="line-height: 1.6; color: #ccc;">
+          Your ultimate destination for effortless movie ticket booking, exclusive discounts, and personalized recommendations.
+        </p>
+      </div>
+  
+      <!-- Quick Links -->
+      <div style="flex: 1 1 200px; margin-bottom: 20px;">
+        <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Quick Links</h4>
+        <ul style="list-style: none; padding: 0; line-height: 2;">
+            <li><a href="#now-showing" class="scroll-link">Recommended Movies</a></li>
+            <li><a href="#upcoming-movies" class="scroll-link">Upcoming Movies</a></li>
+          <li><a href="/offers" style="color: #EA5141; text-decoration: none;">Offers</a></li>
+          <li><a href="/faq" style="color: #EA5141; text-decoration: none;">FAQs</a></li>
+          <li><a href="/contact" style="color: #EA5141; text-decoration: none;">Contact Us</a></li>
+        </ul>
+      </div>
+  
+      <!-- Contact Info -->
+      <div style="flex: 1 1 200px; margin-bottom: 20px;">
+        <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Contact Us</h4>
+        <p style="color: #ccc; line-height: 1.8;">
+          <strong>Email:</strong> <a href="mailto:support@moviebooking.com" style="color: #EA5141; text-decoration: none;">support@TICKETFLIX.com</a><br>
+          <strong>Phone:</strong> <a href="tel:+18001234567" style="color: #EA5141; text-decoration: none;">+1 800 123 4567</a><br>
+          <strong>Address:</strong> SIA College
+        </p>
+      </div>
+  
+      <!-- Follow Us -->
+       <div class="followus">
+      <div style="flex: 1 1 200px; margin-bottom: 20px;">
+        <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Follow Us</h4>
+        <div style="display: flex; gap: 15px;">
+          <a href="https://wa.me/1234567890" target="_blank" style="color: #25D366; text-decoration: none; font-size: 24px;">
+            <i class="fa-brands fa-whatsapp"></i>
+          </a>
+          <a href="https://instagram.com" target="_blank" style="color: #E1306C; text-decoration: none; font-size: 24px;">
+            <i class="fa-brands fa-instagram"></i>
+          </a>
+          <a href="https://www.threads.net/" target="_blank" style="color: white; text-decoration: none; font-size: 24px;">
+            <i class="fa-brands fa-threads"></i>
+          </a>
+        </div>
+     </div>
+     </div>
+    </div>
+  
+    <!-- Additional Value Sections -->
+    <div style="max-width: 1200px; margin: 40px auto 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; border-top: 1px solid #333; padding-top: 30px;">
+      <!-- Customer Care Section -->
+      <div style="flex: 1 1 300px; margin-bottom: 20px;">
+        <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Customer Care</h4>
+        <p style="color: #ccc; line-height: 1.6;">
+          Our team is here to assist you 24/7. Reach out for any queries or support.
+        </p>
+      </div>
+  
+      <!-- Partner Section -->
+      <div style="flex: 1 1 300px; margin-bottom: 20px;">
+        <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Our Partners</h4>
+        <p style="color: #ccc; line-height: 1.6;">Proudly partnered with leading cinemas and entertainment brands:</p>
+        <ul style="list-style: none; padding: 0; color: #ccc; line-height: 2;">
+          <li>Cineplex</li>
+          <li>IMAX</li>
+          <li>Dolby Cinema</li>
+          <li>Regal Cinemas</li>
+        </ul>
+      </div>
+  
+      <!-- Newsletter Signup -->
+      <div style="flex: 1 1 300px; margin-bottom: 20px;">
+        <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Subscribe</h4>
+        <p style="color: #ccc; line-height: 1.6;">Stay updated with the latest movies, offers, and more.</p>
+        <form style="display: flex; gap: 10px; margin-top: 10px;">
+          <input type="email" placeholder="Enter your email" 
+                 style="flex: 1; padding: 10px; border: none; border-radius: 4px; font-size: 14px;">
+          <button style="background-color: #EA5141; color: #fff; padding: 10px 15px; border: none; border-radius: 4px; font-size: 14px; cursor: pointer;">
+            Subscribe
+          </button>
+        </form>
+      </div>
+    </div>
+  
+    <div style="text-align: center; margin-top: 20px; font-size: 14px; color: #aaa;">
+      <p>&copy; 2025 TICKETMOVIE.com. All Rights Reserved.</p>
+      <small><a href="/terms" style="color: #ccc; text-decoration: none;">Terms of Service</a> | <a href="/privacy" style="color: #ccc; text-decoration: none;">Privacy Policy</a></small>
+    </div>
+  </footer>
+</body>
+</html>

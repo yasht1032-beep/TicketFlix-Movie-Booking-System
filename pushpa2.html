@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        .colored-line {
+            width: 1410px; /* Adjust width */
+            height: 5px; /* Adjust thickness */
+            background-color: #EA5141; /* New color */
+            margin: 50px auto; /* Center the line */
+            border-radius: 5px; /* Smooth edges */
+        }
+    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pushpa2</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <script src="/script.js"></script>
+    <section id="header">
+        <a href="#"><img src="Logo.png" class="logo" alt=""></a>
+        <div> 
+            <ul id="navbar">
+               
+              <div class="search-container">
+                <div class="search-icon" onclick="searchMovies()"></div>
+                <input type="text" id="searchInput" placeholder="Search for movies" oninput="filterSuggestions()">
+                <div class="suggestions" id="suggestionsBox">
+                    <!-- Movie suggestions will be dynamically populated here -->
+                </div>
+            </div>
+    <script>
+              const movies = [
+        { title: 'Pushpa 2: The Rule', url: 'pushpa2.html', image: 'pushpa.jpg' },
+        { title: 'Mufasa: The Lion King', url: '#', image: 'mufasa2.jpg' },
+        { title: 'Marco', url: 'https://www.imdb.com/title/tt0816692/', image: '' },
+        { title: 'Baby John', url: 'https://www.imdb.com/title/tt0137523/', image: 'https://m.media-amazon.com/images/M/MV5BMmEzYjY2MDQtN2I4MC00ZDZlLWExNzEtZTVjNzRhZGUzMGRjXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+        { title: 'Mukkam Post Bombilwaadi', url: 'https://www.imdb.com/title/tt0110912/', image: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3ZTAtZjYxNS00ZTgzLTkzNzMtZTQ2ZWM0YjM1ODU5XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+        { title: 'Fateh', url: 'https://www.imdb.com/title/tt0110912/', image: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3ZTAtZjYxNS00ZTgzLTkzNzMtZTQ2ZWM0YjM1ODU5XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+        { title: 'Game Changer', url: 'https://www.imdb.com/title/tt0110912/', image: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3ZTAtZjYxNS00ZTgzLTkzNzMtZTQ2ZWM0YjM1ODU5XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+        { title: 'Den of Thieves 2: Pantera', url: 'https://www.imdb.com/title/tt0110912/', image: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3ZTAtZjYxNS00ZTgzLTkzNzMtZTQ2ZWM0YjM1ODU5XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+        { title: 'Sonic The Hedgehog 3', url: 'https://www.imdb.com/title/tt0110912/', image: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3ZTAtZjYxNS00ZTgzLTkzNzMtZTQ2ZWM0YjM1ODU5XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+        { title: 'KGF 2', url: 'https://www.imdb.com/title/tt0110912/', image: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3ZTAtZjYxNS00ZTgzLTkzNzMtZTQ2ZWM0YjM1ODU5XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_UX40_CR0,0,40,60_AL_.jpg' },
+    ];
+    
+    function populateSuggestions(suggestions) {
+        const suggestionsBox = document.getElementById('suggestionsBox');
+        suggestionsBox.innerHTML = '';
+        if (suggestions.length > 0) {
+            suggestions.forEach(movie => {
+                const suggestionItem = document.createElement('div');
+                suggestionItem.className = 'suggestion-item';
+                suggestionItem.innerHTML = `
+                    <img src="${movie.image}" alt="${movie.title}">
+                    <a href="${movie.url}" target="_blank">${movie.title}</a>
+                `;
+                suggestionsBox.appendChild(suggestionItem);
+            });
+            suggestionsBox.style.display = 'block';
+        } else {
+            suggestionsBox.innerHTML = '<div class="no-results">No results found</div>';
+            suggestionsBox.style.display = 'block';
+        }
+    }
+    
+    function filterSuggestions() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        if (query.length > 0) {
+            const filteredMovies = movies.filter(movie => movie.title.toLowerCase().startsWith(query));
+            populateSuggestions(filteredMovies);
+        } else {
+            document.getElementById('suggestionsBox').style.display = 'none';
+        }
+    }
+    
+    document.addEventListener('click', (event) => {
+        const suggestionsBox = document.getElementById('suggestionsBox');
+        const searchContainer = document.querySelector('.search-container');
+        if (!searchContainer.contains(event.target)) {
+            suggestionsBox.style.display = 'none';
+        }
+    });
+    </script>
+          
+        <div id="noResultsMessage"></div>
+                <li><div class="city-selector">
+                    <label for="cities"></label>
+                    <select id="cities">
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Delhi-NCR">Delhi-NCR</option>
+                        <option value="Bengaluru">Bengaluru</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                        <option value="Pune">Pune</option>
+                        <option value="Ahmedabad">Ahmedabad</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Kolkata">Kolkata</option>
+                    </select></div></li>
+                
+                <li><a href="bell.html"><i class="fa-solid fa-bell"></i></a></li>
+            </ul>
+        </div>
+        </section>
+
+        <div class="movie-container">
+            <div class="movie-bg">
+                <div class="movie-content">
+                    <img src="Pushpa 2.jpeg" alt="Pushpa2" class="movie-poster">
+                    <div class="movie-info">
+                        <h1 class="movie-title">Pushpa2</h1>
+                        <div class="rating">
+                            ⭐ <span>8.5/10</span> (108.1K Votes)
+                        </div>
+                        <div class="formats">
+                            <span>2D, ICE, 4DX, IMAX 2D</span>
+                            <span class="lang">Hindi</span>
+                        </div>
+                        <div class="details">
+                            2h 41m • Action thriller• UA16+ • 14 Feb, 2025
+                        </div>
+                        <a href="pushpa2 seat selection.html">
+                        <button class="book-btn">Book tickets</button></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+           
+        <style>
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+            }
+    
+            .movie-container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 20px;
+            }
+    
+            .movie-bg {
+                width: 1500px;
+                height: 500px;
+                background: url() no-repeat center center/cover;
+                border-radius: 10px;
+                position: relative;
+                overflow: hidden;
+            }
+    
+            .movie-content {
+                display: flex;
+                align-items: center;
+                gap: 20px;
+                padding: 20px;
+                position: absolute;
+                bottom: 20px;
+                left: 20px;
+                color: white;
+                background: rgba(0, 0, 0, 0.7);
+                border-radius: 10px;
+                padding: 15px;
+            }
+    
+            .movie-poster {
+                height: 350px;
+                width: 250px;
+                border-radius: 5px;
+            }
+    
+            .movie-info {
+                max-width: 600px;
+            }
+    
+            .movie-title {
+                font-size: 35px;
+                margin: 0;
+            }
+    
+            .rating {
+                font-size: 18px;
+                margin: 10px 0;
+            }
+    
+            .formats {
+                margin: 10px 0;
+            }
+    
+            .lang {
+                background: white;
+                color: black;
+                padding: 3px 8px;
+                border-radius: 5px;
+                margin-left: 10px;
+                font-weight: bold;
+            }
+    
+            .details {
+                font-size: 14px;
+                margin-bottom: 15px;
+            }
+    
+            .book-btn {
+                background: #ff3366;
+                color: white;
+                border: none;
+                padding: 20px 30px;
+                font-size: 16px;
+                border-radius: 5px;
+                cursor: pointer;
+            }
+    
+            .book-btn:hover {
+                background: #ff0044;
+            }
+        </style>
+
+<div class="colored-line"></div>
+
+    <div class="description">
+        <h2>About the movie</h2>
+        <div>
+        <p class="ali">Pushpa 2: The Rule picks up from the explosive events of the first part, following Pushpa`s meteoric rise as he expands his red sandalwood empire beyond borders. As tensions escalate with rival factions and the authorities, his growing ambitions draw him into intense confrontations and political upheavals.
+        </p>
+        </div>
+    </div>
+
+    <style>
+
+
+        .description {
+            font-family: Arial, sans-serif;
+            margin: 40px; 
+      
+            max-width: 800px;
+
+        }
+
+        .description h2 {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .description p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #333;
+        }
+    </style>
+    <style>
+        .cast-crew-section {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #EA5141;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .cast-crew-section h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .profile-card {
+            text-align: center;
+        }
+
+        .profile-card img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .profile-card h3 {
+            font-size: 18px;
+            margin: 0;
+            color: #333;
+        }
+
+        .profile-card p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .profile-card span {
+            display: block;
+            font-size: 12px;
+            color: #888;
+        }
+        .desc{
+              margin-top: 20px;
+
+        }
+    </style>
+
+<div class="colored-line"></div>
+<br>
+    <div class="desc">
+    <div class="cast-crew-section">
+        <font color="white" ><h2>Cast</h2></font>
+        <div class="grid-layout">
+            <div class="profile-card">
+                <img src="https://assets-in.bmscdn.com/iedb/artist/images/website/poster/large/allu-arjun-125-03-10-2016-01-55-06.jpg" alt="Allu Arjun">
+                <h3>Allu Arjun</h3>
+                <p>as Pushpa Raj</p>
+            </div>
+            <div class="profile-card">
+                <img src="https://assets-in.bmscdn.com/iedb/artist/images/website/poster/large/rashmika-mandanna-1076783-28-12-2016-12-20-39.jpg" alt="Rashmika Mandanna">
+                <h3>Rashmika Mandanna</h3>
+                <p>as Srivalli</p>
+            </div>
+            <div class="profile-card">
+                <img src="https://assets-in.bmscdn.com/iedb/artist/images/website/poster/large/fahadh-faasil-37756-1661702033.jpg" alt="Fahadh Faasil">
+                <h3>Fahadh Faasil</h3>
+                <p>as Bhanwar Singh Shekhawat IPS</p>
+            </div>
+            <div class="profile-card">
+                <img src="https://assets-in.bmscdn.com/iedb/artist/images/website/poster/large/jagapati-babu-5809-1720595411.jpg" alt="Jagapathi Babu">
+                <h3>Jagapathi Babu</h3>
+                <p>as Kogattam Veera Pratap Reddy</p>
+            </div>
+            <div class="profile-card">
+                <img src="https://assets-in.bmscdn.com/iedb/artist/images/website/poster/large/anasuya-bharadwaj-1065308-1722674916.jpg" alt="Anasuya Bharadwaj">
+                <h3>Anasuya Bharadwaj</h3>
+                <p>as Dakshayani</p>
+            </div>
+            <div class="profile-card">
+                <img src="https://assets-in.bmscdn.com/iedb/artist/images/website/poster/large/rao-ramesh-8665-04-03-2021-03-32-52.jpg" alt="Rao Ramesh">
+                <h3>Rao Ramesh</h3>
+                <p>as Bhumi Reddy Siddappa Naidu</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="cast-crew-section">
+        <font color="white" ><h2>Crew</h2></font>
+        <div class="grid-layout">
+            <div class="profile-card">
+                <img src="https://assets-in.bmscdn.com/iedb/artist/images/website/poster/large/sukumar-bandreddi-2278-1671448479.jpg" alt="Sukumar Bandreddi">
+                <h3>Sukumar Bandreddi</h3>
+                <span>Director, Writer, Co-Producer</span>
+            </div>
+            <div class="profile-card">
+                <img src="https://assets-in.bmscdn.com/iedb/artist/images/website/poster/large/naveen-yerneni-1261037-1654492034.jpg" alt="Naveen Yerneni">
+                <h3>Naveen Yerneni</h3>
+                <span>Producer</span>
+            </div>
+            <div class="profile-card">
+                <img src="https://assets-in.bmscdn.com/iedb/artist/images/website/poster/large/ravi-shankar-yalamanchili-1261036-1681727291.jpg" alt="Ravi Shankar Yalamanchili">
+                <h3>Ravi Shankar Yalamanchili</h3>
+                <span>Producer</span>
+            </div>
+            <div class="profile-card">
+                <img src="https://assets-in.bmscdn.com/iedb/artist/images/website/poster/large/devi-sri-prasad-577-24-03-2017-17-32-30.jpg" alt="Devi Sri Prasad">
+                <h3>Devi Sri Prasad</h3>
+                <span>Musician</span>
+            </div>
+        </div>
+    </div>
+    </div> 
+    
+    <style>
+            .mar-center{
+                         margin-top: 150px;
+
+            }
+
+    </style>
+
+    <div class="mar-center">
+    <footer style="background-color: #1c1c1e; color: #f1f1f1; padding: 50px 0; font-family: Arial, sans-serif;">
+        <div style="max-width: 1200px; margin: auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start;">
+          <!-- Logo and About -->
+          <div style="flex: 1 1 250px; margin-bottom: 20px;">
+            <h2 style="color: #EA5141; margin-bottom: 10px;">TICKET<span style="color: #F9F6ED;">FLIX</span></h2>
+            <p style="line-height: 1.6; color: #ccc;">
+              Your ultimate destination for effortless movie ticket booking, exclusive discounts, and personalized recommendations.
+            </p>
+          </div>
+      
+          <!-- Quick Links -->
+          <div style="flex: 1 1 200px; margin-bottom: 20px;">
+            <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Quick Links</h4>
+            <ul style="list-style: none; padding: 0; line-height: 2;">
+                <li><a href="#Pushpa 2" class="scroll-link">Pushpa 2</a></li>
+              <li><a href="/offers" style="color: #EA5141; text-decoration: none;">Offers</a></li>
+              <li><a href="/faq" style="color: #EA5141; text-decoration: none;">FAQs</a></li>
+              <li><a href="/contact" style="color: #EA5141; text-decoration: none;">Contact Us</a></li>
+            </ul>
+          </div>
+      
+          <!-- Contact Info -->
+          <div style="flex: 1 1 200px; margin-bottom: 20px;">
+            <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Contact Us</h4>
+            <p style="color: #ccc; line-height: 1.8;">
+              <strong>Email:</strong> <a href="mailto:support@moviebooking.com" style="color: #EA5141; text-decoration: none;">support@TICKETFLIX.com</a><br>
+              <strong>Phone:</strong> <a href="tel:+18001234567" style="color: #EA5141; text-decoration: none;">+1 800 123 4567</a><br>
+              <strong>Address:</strong> SIA College
+            </p>
+          </div>
+      
+          <!-- Follow Us -->
+           <div class="followus">
+          <div style="flex: 1 1 200px; margin-bottom: 20px;">
+            <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Follow Us</h4>
+            <div style="display: flex; gap: 15px;">
+              <a href="https://wa.me/1234567890" target="_blank" style="color: #25D366; text-decoration: none; font-size: 24px;">
+                <i class="fa-brands fa-whatsapp"></i>
+              </a>
+              <a href="https://instagram.com" target="_blank" style="color: #E1306C; text-decoration: none; font-size: 24px;">
+                <i class="fa-brands fa-instagram"></i>
+              </a>
+              <a href="https://www.threads.net/" target="_blank" style="color: white; text-decoration: none; font-size: 24px;">
+                <i class="fa-brands fa-threads"></i>
+              </a>
+            </div>
+         </div>
+         </div>
+        </div>
+      
+        <!-- Additional Value Sections -->
+        <div style="max-width: 1200px; margin: 40px auto 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; border-top: 1px solid #333; padding-top: 30px;">
+          <!-- Customer Care Section -->
+          <div style="flex: 1 1 300px; margin-bottom: 20px;">
+            <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Customer Care</h4>
+            <p style="color: #ccc; line-height: 1.6;">
+              Our team is here to assist you 24/7. Reach out for any queries or support.
+            </p>
+          </div>
+      
+          <!-- Partner Section -->
+          <div style="flex: 1 1 300px; margin-bottom: 20px;">
+            <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Our Partners</h4>
+            <p style="color: #ccc; line-height: 1.6;">Proudly partnered with leading cinemas and entertainment brands:</p>
+            <ul style="list-style: none; padding: 0; color: #ccc; line-height: 2;">
+              <li>Cineplex</li>
+              <li>IMAX</li>
+              <li>Dolby Cinema</li>
+              <li>Regal Cinemas</li>
+            </ul>
+          </div>
+      
+          <!-- Newsletter Signup -->
+          <div style="flex: 1 1 300px; margin-bottom: 20px;">
+            <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Subscribe</h4>
+            <p style="color: #ccc; line-height: 1.6;">Stay updated with the latest movies, offers, and more.</p>
+            <form style="display: flex; gap: 10px; margin-top: 10px;">
+              <input type="email" placeholder="Enter your email" 
+                     style="flex: 1; padding: 10px; border: none; border-radius: 4px; font-size: 14px;">
+              <button style="background-color: #EA5141; color: #fff; padding: 10px 15px; border: none; border-radius: 4px; font-size: 14px; cursor: pointer;">
+                Subscribe
+              </button>
+            </form>
+          </div>
+        </div>
+      
+        <div style="text-align: center; margin-top: 20px; font-size: 14px; color: #aaa;">
+          <p>&copy; 2025 TICKETMOVIE.com. All Rights Reserved.</p>
+          <small><a href="/terms" style="color: #ccc; text-decoration: none;">Terms of Service</a> | <a href="/privacy" style="color: #ccc; text-decoration: none;">Privacy Policy</a></small>
+        </div>
+      </footer>
+      </div>
+</body>
+</html>

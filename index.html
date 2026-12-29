@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Ecommerce website</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<style>
+    body {
+        background-color: #EA5141;
+    }
+    .heading h1 {
+        color: #F9F6ED;
+    }
+</style>
+</head>
+<body>
+    <script src="/script.js"></script>
+ <section id="header">
+    <a href="#"><img src="TFX.png" class="logo" alt=""></a>
+    <div> 
+        <ul id="navbar">
+           
+          <div class="search-container">
+            <div class="search-icon" onclick="searchMovies()"></div>
+            <input type="text" id="searchInput" placeholder="Search for movies" oninput="filterSuggestions()">
+            <div class="suggestions" id="suggestionsBox">
+                <!-- Movie suggestions will be dynamically populated here -->
+            </div>
+        </div>
+<script>
+          const movies = [
+    { title: 'Pushpa 2: The Rule', url: 'pushpa2.html', image: 'pushpa 2 search.jpg' },
+    { title: 'Mufasa: The Lion King', url: '#', image: 'mufasa2.jpg' },
+    { title: 'Marco', url: 'https://www.imdb.com/title/tt0816692/', image: 'marco search.jpg' },
+    { title: 'Baby John', url: 'https://www.imdb.com/title/tt0137523/', image: 'baby john search.jpg' },
+    { title: 'Mukkam Post Bombilwaadi', url: 'https://www.imdb.com/title/tt0110912/', image: 'mukkam search.jpg' },
+    { title: 'Fateh', url: 'https://www.imdb.com/title/tt0110912/', image: 'fateh search.jpg' },
+    { title: 'Game Changer', url: 'https://www.imdb.com/title/tt0110912/', image: 'game search.jpg' },
+    { title: 'Den of Thieves 2: Pantera', url: 'https://www.imdb.com/title/tt0110912/', image: 'den of thieves search.jpg' },
+    { title: 'Sonic The Hedgehog 3', url: 'https://www.imdb.com/title/tt0110912/', image: 'sonic the hedgehog 3 search.jpg' },
+    { title: 'KGF 2', url: 'https://www.imdb.com/title/tt0110912/', image: 'kgf 2 search.jpg' },
+];
+
+function populateSuggestions(suggestions) {
+    const suggestionsBox = document.getElementById('suggestionsBox');
+    suggestionsBox.innerHTML = '';
+    if (suggestions.length > 0) {
+        suggestions.forEach(movie => {
+            const suggestionItem = document.createElement('div');
+            suggestionItem.className = 'suggestion-item';
+            suggestionItem.innerHTML = `
+                <img src="${movie.image}" alt="${movie.title}">
+                <a href="${movie.url}" target="_blank">${movie.title}</a>
+            `;
+            suggestionsBox.appendChild(suggestionItem);
+        });
+        suggestionsBox.style.display = 'block';
+    } else {
+        suggestionsBox.innerHTML = '<div class="no-results">No results found</div>';
+        suggestionsBox.style.display = 'block';
+    }
+}
+
+function filterSuggestions() {
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    if (query.length > 0) {
+        const filteredMovies = movies.filter(movie => movie.title.toLowerCase().startsWith(query));
+        populateSuggestions(filteredMovies);
+    } else {
+        document.getElementById('suggestionsBox').style.display = 'none';
+    }
+}
+
+document.addEventListener('click', (event) => {
+    const suggestionsBox = document.getElementById('suggestionsBox');
+    const searchContainer = document.querySelector('.search-container');
+    if (!searchContainer.contains(event.target)) {
+        suggestionsBox.style.display = 'none';
+    }
+});
+</script>
+      
+    <div id="noResultsMessage"></div>
+            <li><div class="city-selector">
+                <label for="cities"></label>
+                <select id="cities">
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi-NCR">Delhi-NCR</option>
+                    <option value="Bengaluru">Bengaluru</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Pune">Pune</option>
+                    <option value="Ahmedabad">Ahmedabad</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Kolkata">Kolkata</option>
+                </select></div></li>
+            <li><button id="signinBtn" class="signin-btn">Sign In</button></li>
+            <li><a href="bell.html"><i class="fa-solid fa-bell"></i></a></li>
+        </ul>
+    </div>
+    </section>
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            
+            <!-- Sign In Form -->
+            <div id="signInForm">
+                <a href="#" class="logo-signin"><img src="Logo.png" class="logo" alt=""></a>
+                <form action="/signin" method="post">
+                    <input type="text" placeholder="Enter Username" name="username" required>
+                    <input type="password" placeholder="Enter Password" name="password" required>
+                    <button type="submit">Sign In</button>
+                </form>
+
+                <div class="googlesignin">
+                    <div id="g_id_onload"
+                        data-client_id="YOUR_GOOGLE_CLIENT_ID"
+                        data-context="signin"
+                        data-ux_mode="popup"
+                        data-callback="handleCredentialResponse"
+                        data-auto_prompt="false">
+                    </div>
+                    <div class="g_id_signin" data-type="standard"></div>
+                </div>
+
+                <p class="toggle-link" onclick="toggleForms()">Don't have an account? Sign Up</p>
+            </div>
+
+            <!-- Sign Up Form -->
+            <div id="signUpForm" class="hidden">
+                <h2>Sign Up</h2>
+                <form action="/signup" method="post">
+                    <input type="text" placeholder="Enter Username" name="username" required>
+                    <input type="email" placeholder="Enter Email" name="email" required>
+                    <input type="password" placeholder="Enter Password" name="password" required>
+                    
+                    <button type="submit">Sign Up</button>
+                </form>
+
+                <p class="toggle-link" onclick="toggleForms()">Already have an account? Sign In</p>
+            </div>
+        </div>
+    </div>
+    
+ 
+    <style>
+      .slider {
+          position: relative;
+          width: 1470px;
+          height: 290px;
+          margin: 50px auto;
+          overflow: hidden;
+          border-radius: 10px;
+          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      }
+      .slides {
+          display: flex;
+          transition: transform 0.5s ease-in-out;
+      }
+      .slide {
+          min-width: 100%;
+          height: 400px;
+      }
+      .slide img {
+          width: 1470px;
+          height: 290px;
+          object-fit: cover;
+      }
+      .arrows {
+          position: absolute;
+          top: 50%;
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          transform: translateY(-50%);
+      }
+      .arrow {
+          background-color: #F9F6ED;
+          color: #EA5141;
+          border: none;
+          padding: 10px;
+          cursor: pointer;
+          border-radius: 5px;
+          width: 40px;
+          height: 40px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+      }
+      .dots {
+          position: absolute;
+          bottom: 15px;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          gap: 10px;
+      }
+      .dot {
+          width: 10px;
+          height: 10px;
+          background-color: #ccc;
+          border-radius: 50%;
+          cursor: pointer;
+      }
+      .dot.active {
+          background-color: #333;
+      }
+    </style>
+<div class="slider">
+  <div class="slides">
+      <div class="slide"><img src="https://via.placeholder.com/800x400/3357FF/FFFFFF?text=Slide+3" alt="Slide 3"></div>
+      <div class="slide"><img src="img1.jpg.png" alt="Slide 1"></div>
+      <div class="slide"><img src="img2.jpg" alt="Slide 2"></div>
+      <div class="slide"><img src="img3.jpg" alt="Slide 3"></div>
+      <div class="slide"><img src="https://via.placeholder.com/800x400/FF5733/FFFFFF?text=Slide+1" alt="Slide 1"></div>
+  </div>
+  <div class="arrows">
+      <button class="arrow" id="prev">&#9664;</button>
+      <button class="arrow" id="next">&#9654;</button>
+  </div>
+  <div class="dots"></div>
+</div>
+
+<script>
+  const slides = document.querySelector('.slides');
+  const slideImages = document.querySelectorAll('.slide');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const dotsContainer = document.querySelector('.dots');
+
+  let currentIndex = 1;
+  const slideCount = slideImages.length;
+
+  function createDots() {
+      for (let i = 0; i < slideCount - 2; i++) {
+          const dot = document.createElement('div');
+          dot.classList.add('dot');
+          if (i === 0) dot.classList.add('active');
+          dot.addEventListener('click', () => goToSlide(i + 1));
+          dotsContainer.appendChild(dot);
+      }
+  }
+
+  function updateDots() {
+      const actualIndex = (currentIndex - 1 + (slideCount - 2)) % (slideCount - 2);
+      document.querySelectorAll('.dot').forEach((dot, index) => {
+          dot.classList.toggle('active', index === actualIndex);
+      });
+  }
+
+  function goToSlide(index) {
+      currentIndex = index;
+      slides.style.transition = 'transform 0.5s ease-in-out';
+      slides.style.transform = `translateX(-${currentIndex * 100}%)`;
+      updateDots();
+  }
+
+  function nextSlide() {
+      currentIndex++;
+      slides.style.transition = 'transform 0.5s ease-in-out';
+      slides.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+      if (currentIndex === slideCount - 1) {
+          setTimeout(() => {
+              slides.style.transition = 'none';
+              currentIndex = 1;
+              slides.style.transform = `translateX(-${currentIndex * 100}%)`;
+          }, 500);
+      }
+
+      updateDots();
+  }
+
+  function prevSlide() {
+      currentIndex--;
+      slides.style.transition = 'transform 0.5s ease-in-out';
+      slides.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+      if (currentIndex === 0) {
+          setTimeout(() => {
+              slides.style.transition = 'none';
+              currentIndex = slideCount - 2;
+              slides.style.transform = `translateX(-${currentIndex * 100}%)`;
+          }, 500);
+      }
+
+      updateDots();
+  }
+
+  let autoSlide = setInterval(nextSlide, 3000);
+
+  function resetAutoSlide() {
+      clearInterval(autoSlide);
+      autoSlide = setInterval(nextSlide, 3000);
+  }
+
+  next.addEventListener('click', () => {
+      nextSlide();
+      resetAutoSlide();
+  });
+
+  prev.addEventListener('click', () => {
+      prevSlide();
+      resetAutoSlide();
+  });
+
+  createDots();
+  slides.style.transform = `translateX(-${currentIndex * 100}%)`;
+</script>
+
+
+<script src="script.js"></script>
+
+
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <script>
+        var modal = document.getElementById("authModal");
+
+        var btn = document.getElementById("signinBtn");
+
+        var span = document.getElementsByClassName("close")[0];
+
+        btn.onclick = function() {
+            modal.style.display = "block";
+        }
+        span.onclick = function() {
+            modal.style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        function toggleForms() {
+            var signInForm = document.getElementById("signInForm");
+            var signUpForm = document.getElementById("signUpForm");
+
+            if (signInForm.classList.contains("hidden")) {
+                signInForm.classList.remove("hidden");
+                signUpForm.classList.add("hidden");
+            } else {
+                signInForm.classList.add("hidden");
+                signUpForm.classList.remove("hidden");
+            }
+        }
+        function handleCredentialResponse(response) {
+            console.log("Encoded JWT ID token: " + response.credential);
+        }
+    </script>
+
+<div class="container" >
+  <!-- Header section with a title and a link -->
+  <div class="heading" id="now-showing">
+    <h1>Recommended Movies</h1>
+  </div>
+  <div class="movie-grid">
+    <!-- Movie Item 1 -->
+    <div class="movie">
+      <a href="pushpa2.html">
+        <img src="Pushpa 2.jpeg" alt="Pushpa 2: The Rule">
+      </a>
+      <div class="movie-info">
+        <h3>Pushpa 2: The Rule</h3>
+        <p>Action Drama</p>
+      </div>
+    </div>
+
+    <!-- Movie Item 2 -->
+    <div class="movie">
+      <a href="mufasa.html">
+        <img src="mufasa.jpg" alt="Mufasa: The Lion King">
+      </a>
+      <div class="movie-info">
+        <h3>Mufasa: The Lion King</h3>
+        <p>Adventure/Animation/Drama</p>
+      </div>
+    </div>
+
+    <!-- Movie Item 3 -->
+    <div class="movie">
+      <a href="marco.html">
+        <img src="marco .jpg" alt="Marco">
+      </a>
+      <div class="movie-info">
+        <h3>Marco</h3>
+        <p>Action/Thriller</p>
+      </div>
+    </div>
+
+    <!-- Movie Item 4 -->
+    <div class="movie">
+      <a href="babyjohn.html">
+        <img src="baby john.jpg" alt="Baby John">
+      </a>
+      <div class="movie-info">
+        <h3>Baby John</h3>
+        <p>Action/Thriller</p>
+      </div>
+    </div>
+
+    <!-- Movie Item 5 -->
+    <div class="movie">
+      <a href="mukkam.html">
+        <img src="mukkam.jpg" alt="Mukkam Post Bombilwaadi">
+      </a>
+      <div class="movie-info">
+        <h3>Mukkam Post Bombilwaadi</h3>
+        <p>Comedy/Drama</p>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="container">
+    <!-- Header section with a title and a link -->
+    <div class="movie-grid">
+      <!-- Movie Item 1 -->
+      <div class="movie">
+        <a href="fateh.html">
+        <img src="fateh .jpg" alt="Fateh">
+        </a>
+        <div class="movie-info">
+          <h3>Fateh</h3>
+          <p>Action/Drama</p>
+        </div>
+      </div>
+
+      <!-- Movie Item 2 -->
+      <div class="movie">
+        <a href="gamechanger.html">
+        <img src="game changer .jpg" alt="Game Changer">
+        </a>
+        <div class="movie-info">
+          <h3>Game Changer</h3>
+          <p>Sports/Drama</p>
+        </div>
+      </div>
+
+      <!-- Movie Item 3 -->
+      <div class="movie">
+        <a href="den of thieves.html">
+        <img src="den of thieves .jpg" alt="Den of Thieves 2:Pantera">
+        </a>
+        <div class="movie-info">
+          <h3>Den of Thieves 2: Pantera</h3>
+          <p>Crime/Thriller/Heist</p>
+        </div>
+      </div>
+
+      <!-- Movie Item 4 -->
+      <div class="movie">
+        <a href="sonic the hedgehog 3.html">
+        <img src="sonic the hedgehog 3 .jpg" alt="sonic the hedgehog 3">
+        </a>
+        <div class="movie-info">
+          <h3>Sonic The Hedgehog 3</h3>
+          <p>Action-Adventure/ comedy </p>
+        </div>
+      </div>
+
+      <!-- Movie Item 5 -->
+      <div class="movie">
+        <a href="kgf 2.html">
+        <img src="kgf 2 .jpg" alt="kgf 2">
+        </a>
+        <div class="movie-info">
+          <h3>KGF 2</h3>
+          <p>Action/Thriller</p>
+        </div>
+      </div>
+    </div>
+  </div>  
+
+
+  <div class="page-container">
+    <div class="highlight-box">
+        <div class="section-header" id="upcoming-movies">
+            <h1>Upcoming Movies</h1>
+        </div>
+        <div class="grid-layout">
+            <!-- Movie Card 1 -->
+            <div class="card">
+                <img src="jurassic.jpg" alt="Bottle Radha">
+                <div class="card-details">
+                    <h3 class="card-title">Jurassic World Rebirth</h3>
+                    <p class="card-info">English | Action/Sci-fi</p>
+                    <p class="release-date">Release Date: 24 Jan 25</p>
+                </div>
+            </div>
+
+            <!-- Movie Card 2 -->
+            <div class="card">
+                <img src="dominic.jpg" alt="Dominic and The Ladies' Purse">
+                <div class="card-details">
+                    <h3 class="card-title">Dominic and The Ladies' Purse</h3>
+                    <p class="card-info">Malayalam | Comedy, Thriller</p>
+                    <p class="release-date">Release Date: 23 Jan 25</p>
+                </div>
+            </div>
+
+            <!-- Movie Card 3 -->
+            <div class="card">
+                <img src="ramayana.jpeg" alt="Ramayana: The Legend of Prince Rama">
+                <div class="card-details">
+                    <h3 class="card-title">Ramayana: The Legend of Prince Rama</h3>
+                    <p class="card-info">Hindi | Animation, Action, Drama</p>
+                    <p class="release-date">Release Date: 24 Jan 25</p>
+                </div>
+            </div>
+
+            <!-- Movie Card 4 -->
+            <div class="card">
+                <img src="chhaava.jpg" alt="Sky Force">
+                <div class="card-details">
+                    <h3 class="card-title">Chhaava</h3>
+                    <p class="card-info">Hindi | Drama/Adventure</p>
+                    <p class="release-date">Release Date: 24 Jan 25</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer style="background-color: #1c1c1e; color: #f1f1f1; padding: 50px 0; font-family: Arial, sans-serif;">
+    <div style="max-width: 1200px; margin: auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start;">
+      <!-- Logo and About -->
+      <div style="flex: 1 1 250px; margin-bottom: 20px;">
+        <h2 style="color: #EA5141; margin-bottom: 10px;">TICKET<span style="color: #F9F6ED;">FLIX</span></h2>
+        <p style="line-height: 1.6; color: #ccc;">
+          Your ultimate destination for effortless movie ticket booking, exclusive discounts, and personalized recommendations.
+        </p>
+      </div>
+  
+      <!-- Quick Links -->
+      <div style="flex: 1 1 200px; margin-bottom: 20px;">
+        <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Quick Links</h4>
+        <ul style="list-style: none; padding: 0; line-height: 2;">
+            <li><a href="#now-showing" class="scroll-link">Recommended Movies</a></li>
+            <li><a href="#upcoming-movies" class="scroll-link">Upcoming Movies</a></li>
+          <li><a href="/offers" style="color: #EA5141; text-decoration: none;">Offers</a></li>
+          <li><a href="/faq" style="color: #EA5141; text-decoration: none;">FAQs</a></li>
+          <li><a href="/contact" style="color: #EA5141; text-decoration: none;">Contact Us</a></li>
+        </ul>
+      </div>
+  
+      <!-- Contact Info -->
+      <div style="flex: 1 1 200px; margin-bottom: 20px;">
+        <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Contact Us</h4>
+        <p style="color: #ccc; line-height: 1.8;">
+          <strong>Email:</strong> <a href="mailto:support@moviebooking.com" style="color: #EA5141; text-decoration: none;">support@TICKETFLIX.com</a><br>
+          <strong>Phone:</strong> <a href="tel:+18001234567" style="color: #EA5141; text-decoration: none;">+1 800 123 4567</a><br>
+          <strong>Address:</strong> SIA College
+        </p>
+      </div>
+  
+      <!-- Follow Us -->
+       <div class="followus">
+      <div style="flex: 1 1 200px; margin-bottom: 20px;">
+        <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Follow Us</h4>
+        <div style="display: flex; gap: 15px;">
+          <a href="https://wa.me/1234567890" target="_blank" style="color: #25D366; text-decoration: none; font-size: 24px;">
+            <i class="fa-brands fa-whatsapp"></i>
+          </a>
+          <a href="https://instagram.com" target="_blank" style="color: #E1306C; text-decoration: none; font-size: 24px;">
+            <i class="fa-brands fa-instagram"></i>
+          </a>
+          <a href="https://www.threads.net/" target="_blank" style="color: white; text-decoration: none; font-size: 24px;">
+            <i class="fa-brands fa-threads"></i>
+          </a>
+        </div>
+     </div>
+     </div>
+    </div>
+  
+    <!-- Additional Value Sections -->
+    <div style="max-width: 1200px; margin: 40px auto 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; border-top: 1px solid #333; padding-top: 30px;">
+      <!-- Customer Care Section -->
+      <div style="flex: 1 1 300px; margin-bottom: 20px;">
+        <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Customer Care</h4>
+        <p style="color: #ccc; line-height: 1.6;">
+          Our team is here to assist you 24/7. Reach out for any queries or support.
+        </p>
+      </div>
+  
+      <!-- Partner Section -->
+      <div style="flex: 1 1 300px; margin-bottom: 20px;">
+        <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Our Partners</h4>
+        <p style="color: #ccc; line-height: 1.6;">Proudly partnered with leading cinemas and entertainment brands:</p>
+        <ul style="list-style: none; padding: 0; color: #ccc; line-height: 2;">
+          <li>Cineplex</li>
+          <li>IMAX</li>
+          <li>Dolby Cinema</li>
+          <li>Regal Cinemas</li>
+        </ul>
+      </div>
+  
+      <!-- Newsletter Signup -->
+      <div style="flex: 1 1 300px; margin-bottom: 20px;">
+        <h4 style="color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">Subscribe</h4>
+        <p style="color: #ccc; line-height: 1.6;">Stay updated with the latest movies, offers, and more.</p>
+        <form style="display: flex; gap: 10px; margin-top: 10px;">
+          <input type="email" placeholder="Enter your email" 
+                 style="flex: 1; padding: 10px; border: none; border-radius: 4px; font-size: 14px;">
+          <button style="background-color: #EA5141; color: #fff; padding: 10px 15px; border: none; border-radius: 4px; font-size: 14px; cursor: pointer;">
+            Subscribe
+          </button>
+        </form>
+      </div>
+    </div>
+  
+    <div style="text-align: center; margin-top: 20px; font-size: 14px; color: #aaa;">
+      <p>&copy; 2025 TICKETMOVIE.com. All Rights Reserved.</p>
+      <small><a href="/terms" style="color: #ccc; text-decoration: none;">Terms of Service</a> | <a href="/privacy" style="color: #ccc; text-decoration: none;">Privacy Policy</a></small>
+    </div>
+  </footer>
+  
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  
+
+</body>
+  </html>
